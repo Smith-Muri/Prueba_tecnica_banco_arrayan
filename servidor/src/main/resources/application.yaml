@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: cobros-api
+  r2dbc:
+    url: r2dbc:postgresql://${BD_HOST:localhost:5433}/cobros
+    username: ${BD_USUARIO:cobros}
+    password: ${BD_CLAVE:cobros}
+    pool:
+      initial-size: 10
+      max-size: 20
+      max-acquire-time: 2s
+  flyway:
+    # Flyway usa JDBC, que bloquea, pero solo corre al arrancar, antes de atender peticiones.
+    url: jdbc:postgresql://${BD_HOST:localhost:5433}/cobros
+    user: ${BD_USUARIO:cobros}
+    password: ${BD_CLAVE:cobros}
+    locations: classpath:db/migration,classpath:db/datos
+
+arrayan:
+  # Hora con la que arranca el reloj del sistema; desde ahí avanza. Vacía = hora real.
+  fecha-inicial: ${FECHA_INICIAL:2026-12-28T20:30:00-05:00}
+  # Autenticación simulada: estos tokens son de prueba y no protegen nada real.
+  clientes:
+    - { id: C-1, nombre: Laura Peña, token: token-laura, cuentas: [A-10] }
+    - { id: C-2, nombre: Diego Peña, token: token-diego, cuentas: [A-10] }
+    - { id: C-3, nombre: Rosa Mejía, token: token-rosa, cuentas: [A-20] }
+    # Cuenta empresarial para la prueba de carga; sus cobros los genera rendimiento/datos.sql.
+    - { id: C-90, nombre: Empresa de carga, token: token-carga, cuentas: [A-90] }
+  cuentas:
+    - { id: A-10, numero: "240018837715" }
+    - { id: A-20, numero: "240055120964" }
+    - { id: A-90, numero: "240099990001" }
