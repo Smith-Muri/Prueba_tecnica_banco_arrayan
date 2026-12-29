@@ -148,14 +148,14 @@ Inicio: 18:20 · Fin de la Parte 1: 18:37 · Fin: 20:04
 - **Consecuencias y trade-offs:** si crece a más dominios, habrá que separarlo.
 - **Dónde se ve:** `co.arrayan.cobros`.
 
-### D-16 Uso de IA como asistente
+### D-16 La IA como compañera de trabajo
 - **Tema:** proceso
-- **Contexto:** la prueba permite usar asistentes de IA y tiene 120 minutos.
-- **Alternativas consideradas:** no usar IA: todo el código sale de mi mano, pero alcanza para menos en el tiempo dado. Usarla sin revisar: más rápido, pero no podría defender el resultado.
-- **Decisión:** usé Claude Code para analizar el enunciado, proponer el diseño y escribir código, pruebas y documentación.
-- **Por qué:** permite dedicar más tiempo a las reglas de negocio y a verificar el resultado.
-- **Consecuencias y trade-offs:** aprobé el diseño antes de construir. Tengo que entender y poder explicar cada parte.
-- **Dónde se ve:** todo el repositorio.
+- **Contexto:** la prueba permite usar IA y tenía 120 minutos para tres partes.
+- **Alternativas consideradas:** hacerlo todo a mano: habría escrito cada línea, pero no alcanzaba a cubrir las tres partes con pruebas. Pedirle la solución completa y entregarla sin mirar: era lo más rápido, pero no podría defenderla.
+- **Decisión:** trabajé con Claude Code de forma cooperativa en todo momento, de principio a fin. La IA analizó el enunciado, propuso el diseño y escribió buena parte del código, las pruebas y los documentos. Yo aprobé el diseño antes de empezar, probé la aplicación a mano y fui marcando el rumbo.
+- **Por qué:** preferí dedicar mi tiempo a entender el problema y comprobar el resultado, no a teclear. Entre una parte y otra me detuve a pedir explicaciones: cuál era el problema, qué se descartó y por qué.
+- **Consecuencias y trade-offs:** avancé más de lo que habría logrado solo. A cambio, me toca estudiar lo que no escribí, porque respondo por todo lo que entrego.
+- **Dónde se ve:** en todo el repositorio.
 
 ### D-17 Los 10 segundos ocurren antes de enviar la orden
 - **Tema:** diseño
