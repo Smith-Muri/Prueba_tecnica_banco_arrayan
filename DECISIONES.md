@@ -151,10 +151,10 @@ Inicio: 18:20 · Fin de la Parte 1: 18:37 · Fin: 20:04
 ### D-16 La IA como compañera de trabajo
 - **Tema:** proceso
 - **Contexto:** la prueba permite usar IA y tenía 120 minutos para tres partes.
-- **Alternativas consideradas:** hacerlo todo a mano: habría escrito cada línea, pero no alcanzaba a cubrir las tres partes con pruebas. Pedirle la solución completa y entregarla sin mirar: era lo más rápido, pero no podría defenderla.
-- **Decisión:** trabajé con Claude Code de forma cooperativa en todo momento, de principio a fin. La IA analizó el enunciado, propuso el diseño y escribió buena parte del código, las pruebas y los documentos. Yo aprobé el diseño antes de empezar, probé la aplicación a mano y fui marcando el rumbo.
-- **Por qué:** preferí dedicar mi tiempo a entender el problema y comprobar el resultado, no a teclear. Entre una parte y otra me detuve a pedir explicaciones: cuál era el problema, qué se descartó y por qué.
-- **Consecuencias y trade-offs:** avancé más de lo que habría logrado solo. A cambio, me toca estudiar lo que no escribí, porque respondo por todo lo que entrego.
+- **Alternativas consideradas:** hacerlo todo a mano: control total, pero no alcanzaba a cubrir las tres partes con pruebas. Pedir la solución completa y entregarla sin mirar: era lo más rápido, pero no podría defenderla.
+- **Decisión:** trabajé con Claude Code de forma cooperativa, en un ida y vuelta constante: pedir, revisar, probar, corregir y confirmar. La IA propuso el diseño y escribió buena parte del código, las pruebas y los documentos. Yo aprobé el diseño antes de construir, decidí cuándo pasar de una parte a la siguiente y levanté el proyecto en mi equipo para probarlo.
+- **Por qué:** avanzar por partes me permitió entender cada una antes de seguir. Después de la Parte 1 me detuve a repasar cuál era el problema, qué alternativas había y qué se descartó. También frené la Parte 2 para publicar primero el repositorio, y pedí comprobar que el cliente estuviera en Angular y TypeScript.
+- **Consecuencias y trade-offs:** avancé más de lo que habría logrado solo. A cambio, me toca estudiar a fondo lo que no escribí, porque respondo por todo lo que entrego.
 - **Dónde se ve:** en todo el repositorio.
 
 ### D-17 Los 10 segundos ocurren antes de enviar la orden
@@ -261,9 +261,11 @@ Inicio: 18:20 · Fin de la Parte 1: 18:37 · Fin: 20:04
 |---|---|---|---|
 | 1. API y persistencia | 30 min | 17 min | 18:20 a 18:37 |
 | 2. Interfaz | 25 min | 24 min | 19:24 a 19:48, incluida la publicación del repositorio |
-| 3. Incidente, riesgos y extensión | 20 min | 3 min | 20:01 a 20:04 |
+| 3. Incidente, riesgos y extensión | 20 min | 3 min de redacción | 20:01 a 20:04 |
 
-`DECISIONES.md` se escribió durante cada parte. El tiempo restante fue de revisión y prueba manual.
+La Parte 3 aparece corta porque el incidente se analizó al comienzo, al leer el enunciado, y ese tiempo está contado en la Parte 1. Entre las 20:01 y las 20:04, la IA redactó los documentos y probó la guía de extensión en una copia del proyecto.
+
+`DECISIONES.md` se escribió durante cada parte. El tiempo restante fue de revisión y prueba manual. Después de la entrega solo aclaré esta sección y D-16.
 
 ## Verificación
 Consulta de cobros con 50 usuarios simultáneos, 20.000 cobros y 10 segundos por escenario. Cliente, servidor y base de datos en el mismo equipo.
