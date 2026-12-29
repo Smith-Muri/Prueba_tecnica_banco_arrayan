@@ -1,0 +1,121 @@
+:root {
+  --texto: #1d2320;
+  --texto-suave: #55605a;
+  --fondo: #ffffff;
+  --fondo-suave: #f1f4f2;
+  --borde: #d3dad6;
+  --borde-control: #6d7872;
+  --acento: #8a3a1e;
+  --exito: #1f6a3d;
+  --error: #a81c1c;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.75rem max(1rem, calc((100vw - 60rem) / 2));
+  color: #ffffff;
+  background: var(--acento);
+}
+
+.encabezado p {
+  margin: 0;
+}
+
+.marca {
+  font-weight: 700;
+}
+
+main {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+button,
+select {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--borde-control);
+  border-radius: 0.25rem;
+  font: inherit;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--fondo-suave);
+}
+
+button:disabled {
+  color: var(--texto-suave);
+  border-color: var(--borde);
+  cursor: not-allowed;
+}
+
+button.principal:not(:disabled) {
+  color: #ffffff;
+  border-color: var(--acento);
+  background: var(--acento);
+}
+
+button.principal:hover:not(:disabled) {
+  background: #6f2d16;
+}
+
+:focus-visible {
+  outline: 3px solid #1257b0;
+  outline-offset: 2px;
+}
+
+.aviso {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--borde-control);
+  border-radius: 0.25rem;
+  background: var(--fondo-suave);
+}
+
+.aviso p {
+  margin: 0 0 0.25rem;
+}
+
+.aviso-error {
+  color: var(--error);
+  border-color: var(--error);
+  background: #fdf3f3;
+}
+
+.aviso-exito {
+  border-color: var(--exito);
+  background: #f0f8f3;
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

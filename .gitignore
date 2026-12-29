@@ -8,3 +8,5 @@ dist/
 hs_err_pid*
 replay_pid*
 .sf/
+test-results/
+playwright-report/
