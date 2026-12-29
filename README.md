@@ -6,7 +6,7 @@ Corte vertical para consultar los cobros automáticos de una cuenta y detener el
 
 - JDK 25
 - Docker en ejecución (PostgreSQL y pruebas de integración)
-- Node 22 o superior (medición de rendimiento)
+- Node 22.12 o superior de la rama 22, o Node 24 (cliente y medición de rendimiento)
 
 Maven no hace falta: el repositorio incluye Maven Wrapper. En PowerShell o CMD usa `.\mvnw.cmd` en lugar de `./mvnw`.
 
@@ -24,14 +24,46 @@ El reloj arranca el 28 de diciembre de 2026 a las 8:30 p. m. (hora de Colombia) 
 
 Para volver a los datos iniciales: `docker compose down` y otra vez `docker compose up -d --wait`.
 
+## Ejecutar el cliente
+
+En otra terminal, con el servidor en ejecución:
+
+```bash
+cd cliente
+npm ci
+npm start
+```
+
+Queda en `http://localhost:4200` y entra como Laura. Para entrar como Diego o Rosa agrega `?cliente=C-2` o `?cliente=C-3`.
+
 ## Probar
+
+Servidor:
 
 ```bash
 cd servidor
 ./mvnw test
 ```
 
-Las pruebas levantan su propio PostgreSQL con Testcontainers; no usan la base de datos de desarrollo.
+Cliente (la primera vez descarga los navegadores):
+
+```bash
+cd cliente
+npx playwright install chromium firefox
+npm test
+```
+
+`npm test` ejecuta las pruebas unitarias y la revisión de accesibilidad WCAG 2.2 AA en Chromium y Firefox. No necesita el servidor.
+
+Para revisar también Edge, que debe estar instalado: `npx playwright test accesibilidad --project=edge`.
+
+Recorrido completo contra la API real, con el servidor en ejecución y los datos recién cargados:
+
+```bash
+npm run test:integracion
+```
+
+Las pruebas del servidor levantan su propio PostgreSQL con Testcontainers; no usan la base de datos de desarrollo.
 
 ## Medir el rendimiento
 

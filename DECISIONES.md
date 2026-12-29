@@ -157,6 +157,87 @@ Inicio: 18:20 · Fin de la Parte 1: 18:37 · Fin: pendiente
 - **Consecuencias y trade-offs:** aprobé el diseño antes de construir. Tengo que entender y poder explicar cada parte.
 - **Dónde se ve:** todo el repositorio.
 
+### D-17 Los 10 segundos ocurren antes de enviar la orden
+- **Tema:** diseño
+- **Contexto:** el cliente puede arrepentirse durante 10 segundos, pero la orden es firme desde que el Banco la recibe.
+- **Alternativas consideradas:** enviar de inmediato y anular después: exige una anulación que el negocio prohíbe. Guardarla en el servidor como pendiente: sobrevive si se cierra la página, pero agrega un estado y un proceso que la confirme. Esperar en el navegador: simple y coherente con la regla, pero la orden se pierde si se cierra la página.
+- **Decisión:** el navegador espera y luego envía. El cliente también puede enviar sin esperar.
+- **Por qué:** mientras no se envía, el Banco no ha recibido nada y arrepentirse no contradice la regla.
+- **Consecuencias y trade-offs:** la pantalla advierte que cerrar la página cancela el envío, y el navegador pide confirmación al salir.
+- **Dónde se ve:** `detener-cobro.ts`, `detener-cobro.spec.ts`.
+
+### D-18 «Detenido» solo se muestra cuando el Banco confirma
+- **Tema:** diseño
+- **Contexto:** hubo clientes que vieron «Cobro detenido» y el cobro se hizo, porque el aviso salió antes de que el Banco recibiera la orden.
+- **Alternativas consideradas:** actualización optimista: se siente más rápida, pero es el error que originó las quejas. Esperar la respuesta y volver a consultar: cuesta una petición adicional.
+- **Decisión:** el mensaje usa la respuesta del servidor y la lista se consulta otra vez.
+- **Por qué:** el estado mostrado siempre viene del Banco. Además, una orden puede cambiar varios cobros de la lista.
+- **Consecuencias y trade-offs:** el cliente espera un poco más.
+- **Dónde se ve:** `cobros.ts` (`alCerrar`), `integracion.spec.ts`.
+
+### D-19 La espera se acorta cerca de la hora límite
+- **Tema:** diseño
+- **Contexto:** cuenta la hora de recepción. Quien pulsa a las 7:59:55 p. m. enviaría a las 8:00:05.
+- **Alternativas consideradas:** mantener siempre 10 segundos: el cliente cree que alcanzó y la orden se rechaza. Aceptar en el servidor la hora en que pulsó: contradice la regla y permite manipularla.
+- **Decisión:** la espera es el menor valor entre 10 segundos y lo que falta menos 2 de margen, con un aviso antes de pulsar.
+- **Por qué:** protege la intención del cliente, que es no pagar.
+- **Consecuencias y trade-offs:** en los últimos segundos hay menos tiempo para arrepentirse, o ninguno. El margen de 2 segundos es una estimación.
+- **Dónde se ve:** `espera` en `detener-cobro.ts`.
+
+### D-20 Los plazos usan el reloj del Banco
+- **Tema:** diseño
+- **Contexto:** el reloj del equipo del cliente puede estar mal, y la fecha del sistema es configurable.
+- **Alternativas consideradas:** usar el reloj del equipo: más simple, pero muestra plazos falsos.
+- **Decisión:** la consulta devuelve `horaServidor` y el cliente calcula la diferencia.
+- **Por qué:** la pantalla y el servidor coinciden sobre cuándo vence el plazo.
+- **Consecuencias y trade-offs:** queda un error igual al tiempo de respuesta. El servidor siempre decide.
+- **Dónde se ve:** `cobros.ts`, `CobroControlador.PaginaRespuesta`.
+
+### D-21 Un fallo de red no se presenta como orden rechazada
+- **Tema:** diseño
+- **Contexto:** si la conexión se cae, no se sabe si el Banco recibió la orden.
+- **Alternativas consideradas:** decir «no se envió»: puede ser falso. Reintentar automáticamente: seguro por D-04, pero el cliente pierde el control sobre una orden que no se anula.
+- **Decisión:** los rechazos (4xx) muestran la razón del Banco. Los demás dicen que no hay confirmación y que reintentar no duplica la orden.
+- **Por qué:** el cliente sabe qué pasó y qué puede hacer, y conserva el motivo.
+- **Consecuencias y trade-offs:** al cerrar el formulario después de un intento, la lista se consulta de nuevo.
+- **Dónde se ve:** `rechazoDelBanco`, `DetenerCobro.enviar`.
+
+### D-22 Angular 21 con señales y formularios reactivos
+- **Tema:** stack
+- **Contexto:** se exige una versión con soporte, y el equipo tiene Node 22.20.
+- **Alternativas consideradas:** Angular 22: más reciente, pero pide Node 22.22.3. Angular 20: funciona, pero su soporte terminó en noviembre de 2026.
+- **Decisión:** Angular 21, estado con señales y formulario reactivo.
+- **Por qué:** tiene soporte y no obliga a cambiar Node. En la 21, los formularios con señales todavía son experimentales.
+- **Consecuencias y trade-offs:** habrá que subir de versión antes de que termine su soporte en 2027.
+- **Dónde se ve:** `cliente/package.json`.
+
+### D-23 Diálogo nativo y sin biblioteca de componentes
+- **Tema:** diseño
+- **Contexto:** una sola pantalla con un formulario, WCAG 2.2 AA y tres navegadores.
+- **Alternativas consideradas:** Angular Material: componentes ya probados, con más peso y estilos que adaptar. Página aparte: más simple, pero saca al cliente de la lista.
+- **Decisión:** elemento `<dialog>` y CSS propio.
+- **Por qué:** el navegador resuelve el foco, Escape y el bloqueo del fondo.
+- **Consecuencias y trade-offs:** el cliente pesa unos 66 kB comprimidos. Si crecen las pantallas, convendrá una biblioteca.
+- **Dónde se ve:** `detener-cobro.html`.
+
+### D-24 Accesibilidad revisada en navegadores reales
+- **Tema:** pruebas
+- **Contexto:** se pide WCAG 2.2 AA y compatibilidad con Chrome, Edge y Firefox.
+- **Alternativas consideradas:** axe sobre jsdom: rápido, pero no calcula contraste ni tamaños. Solo revisión manual: no se repite en cada cambio.
+- **Decisión:** Playwright con axe en cada estado de la pantalla, más comprobaciones de foco, teclado y ancho de 320 px.
+- **Por qué:** encontró dos errores: el filtro se desbordaba a 320 px y una carrera al reabrir el formulario.
+- **Consecuencias y trade-offs:** hay que descargar navegadores. Una revisión automática no detecta todos los problemas.
+- **Dónde se ve:** `cliente/e2e/accesibilidad.spec.ts`.
+
+### D-25 El motivo solo vive en la memoria del formulario
+- **Tema:** seguridad
+- **Contexto:** el motivo es un dato personal y el cliente no debe perderlo si falla el envío.
+- **Alternativas consideradas:** guardarlo en `localStorage`: sobrevive a una recarga, pero queda en equipos compartidos.
+- **Decisión:** se conserva mientras el formulario está abierto y no se escribe en la consola ni en el navegador.
+- **Por qué:** cumple lo pedido sin dejar rastro.
+- **Consecuencias y trade-offs:** si se recarga la página, se pierde.
+- **Dónde se ve:** `detener-cobro.ts`.
+
 ## Verificación
 Consulta de cobros con 50 usuarios simultáneos, 20.000 cobros y 10 segundos por escenario. Cliente, servidor y base de datos en el mismo equipo.
 
@@ -169,9 +250,19 @@ Consulta de cobros con 50 usuarios simultáneos, 20.000 cobros y 10 segundos por
 
 No medí el registro de órdenes bajo carga ni con varias réplicas.
 
+| Qué | Resultado |
+|---|---|
+| Pruebas del servidor | 22 pasan |
+| Pruebas unitarias del cliente | 17 pasan |
+| Accesibilidad y teclado en Chromium, Firefox y Edge | Sin incumplimientos detectados por axe |
+| Recorrido completo contra la API real | Pasa en Chromium |
+
+No probé con un lector de pantalla ni con usuarios.
+
 ## Lo que dejé fuera y por qué
 - **Ejecución de los cobros:** el enunciado la excluye. S-07 deja escrito de qué debe leer el motor.
 - **Resultados en vivo:** no se piden en el corte y fueron el origen del incidente.
 
 ## Si tuviera más tiempo
+- Probaría la pantalla con NVDA; axe no reemplaza una prueba con lector de pantalla.
 - Mediría el registro de órdenes con concurrencia y dos réplicas del servidor.
