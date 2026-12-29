@@ -1,0 +1,103 @@
+<h1>Cobros automáticos</h1>
+@if (pagina(); as p) {
+  <p class="cuenta-actual">Cuenta terminada en {{ p.cuentaTerminaEn }}</p>
+}
+
+@if (orden(); as o) {
+  <div #mensajeResultado class="aviso aviso-exito" tabindex="-1">
+    @if (!o.yaExistia) {
+      <p><strong>El Banco recibió tu orden {{ o.ordenId }}.</strong> La factura {{ o.factura }} de {{ o.empresa }} quedó detenida.</p>
+    } @else if (o.registradaPorOtroTitular) {
+      <p><strong>Otro titular ya había detenido esta factura.</strong> Sigue vigente la orden {{ o.ordenId }}; no registramos otra.</p>
+    } @else {
+      <p><strong>Ya habías detenido esta factura.</strong> Sigue vigente la orden {{ o.ordenId }}; no registramos otra.</p>
+    }
+    @if (o.detenidos.length) {
+      <p>
+        No se cobrará:
+        @for (c of o.detenidos; track c.cobroId) {
+          {{ c.cobroId }} del {{ c.fecha | date: "d 'de' MMMM" }}{{ $last ? '.' : ', ' }}
+        }
+      </p>
+    }
+    @if (o.noDetenidos.length) {
+      <p>
+        <strong>No alcanzamos a detener:</strong>
+        @for (c of o.noDetenidos; track c.cobroId) {
+          {{ c.cobroId }} del {{ c.fecha | date: "d 'de' MMMM" }}{{ $last ? '.' : ', ' }}
+        }
+        Su hora límite ya había pasado, así que se intentará cobrar.
+      </p>
+    }
+  </div>
+}
+
+<section aria-labelledby="titulo-lista">
+  <div class="barra">
+    <h2 id="titulo-lista" #tituloLista tabindex="-1">Tus cobros</h2>
+    <div class="filtro">
+      <label for="filtro">Estado</label>
+      <select id="filtro" #seleccion (change)="filtrar(seleccion.value)">
+        <option value="">Todos</option>
+        @for (estado of estados; track estado) {
+          <option [value]="estado">{{ nombres[estado] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <p class="solo-lector" role="status">{{ anuncio() }}</p>
+
+  @if (carga() === 'error') {
+    <div class="aviso aviso-error" role="alert">
+      <p>No pudimos consultar tus cobros. Revisa tu conexión e inténtalo de nuevo.</p>
+      <button type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (pagina(); as p) {
+    @if (p.cobros.length) {
+      <ul class="cobros" [class.actualizando]="carga() === 'cargando'" [attr.aria-busy]="carga() === 'cargando'">
+        @for (cobro of p.cobros; track cobro.cobroId) {
+          <li>
+            <div class="datos">
+              <h3>{{ cobro.empresa }}</h3>
+              <p>Factura {{ cobro.factura }}</p>
+              <p class="secundario">Cobro {{ cobro.cobroId }}</p>
+            </div>
+            <div class="pago">
+              <p class="valor">{{ cobro.valor | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</p>
+              <p>{{ cobro.fecha | date: 'd MMM y' }}</p>
+            </div>
+            <div class="situacion">
+              <p class="estado" [class]="cobro.estado.toLowerCase()">{{ nombres[cobro.estado] }}</p>
+              @if (cobro.puedeDetenerse) {
+                <p>Puedes detenerlo hasta el {{ cobro.horaLimite | date: "d 'de' MMMM, h:mm a" : '-0500' }}</p>
+                <button type="button" (click)="abrir(cobro)">
+                  Detener<span class="solo-lector"> cobro {{ cobro.cobroId }} de {{ cobro.empresa }}</span>
+                </button>
+              } @else if (cobro.estado === 'PROGRAMADO') {
+                <p>Ya no se puede detener: el límite fue el {{ cobro.horaLimite | date: "d 'de' MMMM, h:mm a" : '-0500' }}</p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      @if (numeroPagina() > 1 || p.siguienteCursor) {
+        <nav aria-label="Páginas de cobros">
+          <button type="button" [disabled]="numeroPagina() === 1 || carga() === 'cargando'" (click)="anterior()">Anterior</button>
+          <span>Página {{ numeroPagina() }}</span>
+          <button type="button" [disabled]="!p.siguienteCursor || carga() === 'cargando'" (click)="siguiente(p.siguienteCursor!)">Siguiente</button>
+        </nav>
+      }
+    } @else {
+      <p class="vacio" role="status">
+        {{ filtro() ? 'No tienes cobros con este estado.' : 'Esta cuenta no tiene cobros automáticos.' }}
+      </p>
+    }
+  } @else {
+    <p class="vacio" aria-hidden="true">Cargando cobros…</p>
+  }
+</section>
+
+@if (seleccionado(); as cobro) {
+  <app-detener-cobro [cobro]="cobro" [desfase]="desfase" (cerrado)="alCerrar($event)" />
+}
