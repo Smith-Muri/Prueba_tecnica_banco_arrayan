@@ -148,6 +148,15 @@ Inicio: 18:20 · Fin de la Parte 1: 18:37 · Fin: pendiente
 - **Consecuencias y trade-offs:** si crece a más dominios, habrá que separarlo.
 - **Dónde se ve:** `co.arrayan.cobros`.
 
+### D-16 Uso de IA como asistente
+- **Tema:** proceso
+- **Contexto:** la prueba permite usar asistentes de IA y tiene 120 minutos.
+- **Alternativas consideradas:** no usar IA: todo el código sale de mi mano, pero alcanza para menos en el tiempo dado. Usarla sin revisar: más rápido, pero no podría defender el resultado.
+- **Decisión:** usé Claude Code para analizar el enunciado, proponer el diseño y escribir código, pruebas y documentación.
+- **Por qué:** permite dedicar más tiempo a las reglas de negocio y a verificar el resultado.
+- **Consecuencias y trade-offs:** aprobé el diseño antes de construir. Tengo que entender y poder explicar cada parte.
+- **Dónde se ve:** todo el repositorio.
+
 ## Verificación
 Consulta de cobros con 50 usuarios simultáneos, 20.000 cobros y 10 segundos por escenario. Cliente, servidor y base de datos en el mismo equipo.
 
