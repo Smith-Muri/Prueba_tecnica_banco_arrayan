@@ -1,10 +1,13 @@
-<dialog #dialogo aria-labelledby="titulo-detener" (cancel)="alPulsarEscape($event)" (close)="alCerrar()">
+<dialog #dialogo aria-labelledby="titulo-detener" (cancel)="alPulsarEscape($event)" (close)="cerrar()">
   <h2 id="titulo-detener">Detener el pago a {{ cobro().empresa }}</h2>
   <p>
     Vas a detener la <strong>factura {{ cobro().factura }}</strong>: este cobro y todos los de la misma factura que
     todavía estén a tiempo, incluidos los que la empresa presente después.
   </p>
-  <p>El Banco debe recibir la orden antes del {{ cobro().horaLimite | date: "d 'de' MMMM, h:mm a" : '-0500' }}. Después de enviarla no se puede anular.</p>
+  <p>
+    Tienes hasta el {{ cobro().horaLimite | date: "d 'de' MMMM, h:mm a" : '-0500' }} para que el Banco reciba la orden.
+    Después de enviarla no se puede anular.
+  </p>
 
   <form (submit)="$event.preventDefault(); detener()" novalidate>
     @if (error(); as mensaje) {
@@ -46,7 +49,7 @@
         }
         <div class="acciones">
           <button type="submit" class="principal" [disabled]="vencido()">Detener cobro</button>
-          <button type="button" (click)="volver()">Volver</button>
+          <button type="button" (click)="cerrar()">Volver</button>
         </div>
       }
       @case ('espera') {

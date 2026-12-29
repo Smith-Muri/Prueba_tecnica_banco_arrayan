@@ -57,7 +57,8 @@ export class DetenerCobro {
   private readonly ahora = signal(Date.now());
   private readonly enviaEn = signal(0);
   private temporizador?: ReturnType<typeof setTimeout>;
-  private cierre: Cierre = { orden: null, revisar: false };
+  private readonly cierre: Cierre = { orden: null, revisar: false };
+  private yaAviso = false;
 
   private readonly restante = computed(
     () => Date.parse(this.cobro().horaLimite) - (this.ahora() + this.desfase()),
@@ -119,7 +120,7 @@ export class DetenerCobro {
     this.api.detener(this.cobro().cobroId, this.motivo.value.trim()).subscribe({
       next: (orden) => {
         this.cierre.orden = orden;
-        this.dialogo().nativeElement.close();
+        this.cerrar();
       },
       error: (error: unknown) => {
         const rechazo = rechazoDelBanco(error);
@@ -135,20 +136,24 @@ export class DetenerCobro {
 
   /** Escape cancela el envío pendiente antes que cerrar el formulario. */
   protected alPulsarEscape(evento: Event): void {
-    if (this.fase() === 'editando') {
-      return;
-    }
     evento.preventDefault();
     if (this.fase() === 'espera') {
       this.arrepentirse();
+    } else if (this.fase() === 'editando') {
+      this.cerrar();
     }
   }
 
-  protected volver(): void {
+  /**
+   * Avisa de inmediato: el evento «close» llega después y podría cerrar un formulario recién abierto.
+   * Ese evento también llama aquí, por si el navegador cierra el diálogo por su cuenta.
+   */
+  protected cerrar(): void {
+    if (this.yaAviso) {
+      return;
+    }
+    this.yaAviso = true;
     this.dialogo().nativeElement.close();
-  }
-
-  protected alCerrar(): void {
     this.cerrado.emit(this.cierre);
   }
 

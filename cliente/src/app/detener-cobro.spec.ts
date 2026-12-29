@@ -131,6 +131,19 @@ describe('DetenerCobro', () => {
     expect(cierres).toEqual([]);
   });
 
+  it('avisa que se cerró una sola vez y sin esperar al evento del navegador', () => {
+    abrir();
+    // El navegador emite «close» después; si se esperara, podría cerrar un formulario recién abierto.
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
+    const dialogo = pagina().querySelector('dialog')!;
+    dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(cierres).toHaveLength(1);
+    dialogo.dispatchEvent(new Event('close'));
+    expect(cierres).toHaveLength(1);
+  });
+
   it('cerrar la pantalla durante la espera no envía la orden', () => {
     abrir();
     escribir(MOTIVO);
