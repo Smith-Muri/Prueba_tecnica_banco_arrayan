@@ -1,0 +1,72 @@
+<dialog #dialogo aria-labelledby="titulo-detener" (cancel)="alPulsarEscape($event)" (close)="alCerrar()">
+  <h2 id="titulo-detener">Detener el pago a {{ cobro().empresa }}</h2>
+  <p>
+    Vas a detener la <strong>factura {{ cobro().factura }}</strong>: este cobro y todos los de la misma factura que
+    todavía estén a tiempo, incluidos los que la empresa presente después.
+  </p>
+  <p>El Banco debe recibir la orden antes del {{ cobro().horaLimite | date: "d 'de' MMMM, h:mm a" : '-0500' }}. Después de enviarla no se puede anular.</p>
+
+  <form (submit)="$event.preventDefault(); detener()" novalidate>
+    @if (error(); as mensaje) {
+      <div id="error-envio" class="aviso aviso-error" tabindex="-1">
+        <p>{{ mensaje }}</p>
+        <p>Conservamos el motivo que escribiste.</p>
+      </div>
+    }
+
+    <label for="motivo">Motivo</label>
+    <p id="ayuda-motivo" class="ayuda">Entre {{ minimo }} y {{ maximo }} caracteres. No incluyas claves ni números de cuenta.</p>
+    <textarea
+      id="motivo"
+      rows="4"
+      autocomplete="off"
+      required
+      [formControl]="motivo"
+      [readOnly]="fase() !== 'editando'"
+      [attr.aria-invalid]="motivo.touched && motivo.invalid"
+      aria-describedby="error-motivo ayuda-motivo"
+    ></textarea>
+    <div class="pie-motivo">
+      <p id="error-motivo" class="error-campo">
+        @if (motivo.touched && motivo.invalid) {
+          El motivo debe tener entre {{ minimo }} y {{ maximo }} caracteres.
+        }
+      </p>
+      <p class="contador">{{ largo() }} de {{ maximo }}</p>
+    </div>
+
+    @switch (fase()) {
+      @case ('editando') {
+        @if (vencido()) {
+          <p class="aviso aviso-error" role="alert">La hora límite para detener este cobro ya pasó.</p>
+        } @else if (esperaRecortada()) {
+          <p class="aviso" role="status">
+            La hora límite está por vencer. Tendrás menos de 10 segundos para arrepentirte, o ninguno, para que la orden llegue a tiempo.
+          </p>
+        }
+        <div class="acciones">
+          <button type="submit" class="principal" [disabled]="vencido()">Detener cobro</button>
+          <button type="button" (click)="volver()">Volver</button>
+        </div>
+      }
+      @case ('espera') {
+        <div class="aviso">
+          <p class="cuenta" aria-hidden="true">Enviaremos la orden en {{ cuenta() }} s</p>
+          <p id="aviso-espera">
+            <span class="solo-lector">Enviaremos la orden en {{ esperaInicial() }} segundos.</span>
+            El cobro todavía no está detenido. Si cierras esta página, la orden no se envía.
+          </p>
+        </div>
+        <div class="acciones">
+          <button type="button" id="cancelar-envio" class="principal" aria-describedby="aviso-espera" (click)="arrepentirse()">
+            Me arrepentí, no enviar
+          </button>
+          <button type="button" (click)="enviar()">Enviar ahora</button>
+        </div>
+      }
+      @case ('enviando') {
+        <p id="enviando" class="aviso" tabindex="-1">Enviando la orden al Banco. El cobro todavía no está detenido.</p>
+      }
+    }
+  </form>
+</dialog>

@@ -1,0 +1,81 @@
+dialog {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+dialog::backdrop {
+  background: rgb(20 24 22 / 55%);
+}
+
+h2 {
+  margin: 0 0 1rem;
+}
+
+label {
+  display: block;
+  margin-top: 1.25rem;
+  font-weight: 600;
+}
+
+.ayuda {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--texto-suave);
+}
+
+textarea {
+  width: 100%;
+  padding: 0.625rem;
+  border: 1px solid var(--borde-control);
+  border-radius: 0.25rem;
+  font: inherit;
+  color: inherit;
+  background: var(--fondo);
+  resize: vertical;
+}
+
+textarea[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+textarea:read-only {
+  background: var(--fondo-suave);
+}
+
+.pie-motivo {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pie-motivo p {
+  margin: 0.25rem 0 0;
+}
+
+.error-campo {
+  color: var(--error);
+}
+
+.contador {
+  flex: none;
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.cuenta {
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
