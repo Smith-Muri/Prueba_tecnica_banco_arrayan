@@ -1,5 +1,5 @@
 # Registro de decisiones — DS-FS-20261228-yvb6
-Inicio: 18:20 · Fin de la Parte 1: 18:37 · Fin: pendiente
+Inicio: 18:20 · Fin de la Parte 1: 18:37 · Fin: 20:04
 
 ## Supuestos
 | # | Supuesto | Por qué lo asumí | Qué cambiaría si es falso |
@@ -237,6 +237,33 @@ Inicio: 18:20 · Fin de la Parte 1: 18:37 · Fin: pendiente
 - **Por qué:** cumple lo pedido sin dejar rastro.
 - **Consecuencias y trade-offs:** si se recarga la página, se pierde.
 - **Dónde se ve:** `detener-cobro.ts`.
+
+### D-26 No publicar los resultados en vivo antes del 30 de diciembre
+- **Tema:** operación
+- **Contexto:** Operaciones propone 4 réplicas de 8 GB y volver al portal 3.3.0.
+- **Alternativas consideradas:** aceptar la propuesta: el 30 usaría el 72 % de la red, sin margen si cae una réplica, y desde el 8 de enero necesitaría el 288 %. Corregir y publicar en dos días: no deja tiempo para una prueba de carga.
+- **Decisión:** mantener 3.2.0 y publicar cuando el servidor filtre por cuenta.
+- **Por qué:** más memoria retrasa la caída, pero no reduce el tráfico. Además, se enviaban cobros ajenos.
+- **Consecuencias y trade-offs:** el 30 no habrá resultados en vivo.
+- **Dónde se ve:** `INCIDENTE.md`.
+
+### D-27 La guía de extensión se probó antes de escribirla
+- **Tema:** proceso
+- **Contexto:** un desarrollador junior debe poder seguirla sin ayuda.
+- **Alternativas consideradas:** describir los pasos sin ejecutarlos: más rápido, pero omite casos. Dejar la extensión hecha en el repositorio: no se pidió.
+- **Decisión:** aplicarla en una copia, pasar las pruebas y documentar esos pasos.
+- **Por qué:** apareció un caso que no era evidente: una factura con orden puede tener cobros que siguen programados.
+- **Consecuencias y trade-offs:** la guía queda atada a la estructura actual del código.
+- **Dónde se ve:** `GUIA-EXTENSION.md`.
+
+## Tiempo por parte
+| Parte | Sugerido | Real | Horario |
+|---|---|---|---|
+| 1. API y persistencia | 30 min | 17 min | 18:20 a 18:37 |
+| 2. Interfaz | 25 min | 24 min | 19:24 a 19:48, incluida la publicación del repositorio |
+| 3. Incidente, riesgos y extensión | 20 min | 3 min | 20:01 a 20:04 |
+
+`DECISIONES.md` se escribió durante cada parte. El tiempo restante fue de revisión y prueba manual.
 
 ## Verificación
 Consulta de cobros con 50 usuarios simultáneos, 20.000 cobros y 10 segundos por escenario. Cliente, servidor y base de datos en el mismo equipo.
